@@ -6,7 +6,7 @@ It consumes the [DMS backend](https://github.com/tanbirJibon202/Distributor-Mana
 
 | | |
 |---|---|
-| **Live frontend** | _add your Vercel URL after deploying_ |
+| **Live frontend** | https://distributor-management-system-front.vercel.app |
 | **Live API** | https://distributor-management-system-seven.vercel.app/api/v1 |
 | **API docs** | https://documenter.getpostman.com/view/50682868/2sBYAxRW3V |
 
