@@ -13,11 +13,13 @@ export function PaginationBar({
   onPageChange,
   onLimitChange,
   noun = "results",
+  sizes = PAGE_SIZES,
 }: {
   meta: Meta | undefined;
   onPageChange: (page: number) => void;
   onLimitChange?: (limit: number) => void;
   noun?: string;
+  sizes?: readonly number[];
 }) {
   if (!meta || meta.total === 0) return null;
   const { page, limit, total, totalPage } = meta;
@@ -40,7 +42,7 @@ export function PaginationBar({
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              {PAGE_SIZES.map((s) => (
+              {sizes.map((s) => (
                 <SelectItem key={s} value={String(s)}>
                   {s} / page
                 </SelectItem>
