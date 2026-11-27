@@ -24,6 +24,9 @@ export const useUiStore = create<UiState>()(
       name: "dms-ui",
       storage: createJSONStorage(() => localStorage),
       partialize: (s) => ({ sidebarCollapsed: s.sidebarCollapsed }),
+      // Rehydrated from an effect (see Sidebar), so the server render and the
+      // first client render agree and React reports no hydration mismatch.
+      skipHydration: true,
     },
   ),
 );

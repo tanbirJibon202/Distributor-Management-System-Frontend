@@ -37,6 +37,6 @@ export const useOrderDraft = create<OrderDraftState>()(
       setDiscount: (discount) => set({ discount }),
       reset: () => set(initial),
     }),
-    { name: "dms-order-draft", storage: createJSONStorage(() => sessionStorage) },
+    { name: "dms-order-draft", storage: createJSONStorage(() => sessionStorage), skipHydration: true },
   ),
 );
