@@ -47,7 +47,7 @@ export const authApi = {
     apiRequest<null>("/auth/reset-password", { method: "POST", body, auth: false }),
   register: (body: { name: string; email: string; password: string; phone?: string; branchId: string }) =>
     apiRequest<{ email: string }>("/auth/register", { method: "POST", body }),
-  logout: () => apiRequest<null>("/auth/logout", { method: "POST" }),
+  logout: () => apiRequest<null>("/auth/logout", { method: "POST", duringSignOut: true }),
   me: () => one<User>("/auth/me"),
 };
 

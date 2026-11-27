@@ -22,6 +22,8 @@ type RequestOptions = {
   query?: Record<string, QueryValue>;
   /** Set false for the public auth routes, which must not send a stale token. */
   auth?: boolean;
+  /** Send even while signing out — only the logout call itself needs this. */
+  duringSignOut?: boolean;
   signal?: AbortSignal;
 };
 
@@ -87,7 +89,10 @@ const parseError = async (res: Response): Promise<ApiError> => {
 };
 
 async function send(path: string, options: RequestOptions, isRetry: boolean): Promise<Response> {
-  const { method = "GET", body, query, auth = true, signal } = options;
+  const { method = "GET", body, query, auth = true, signal, duringSignOut = false } = options;
+  // Once sign-out has begun the token is being revoked; a request sent now
+  // can only come back 401, so don't send it at all.
+  if (signingOut && auth && !duringSignOut) throw new ApiError(401, "Signed out");
   const headers = new Headers({ Accept: "application/json" });
   const token = auth ? readAccessCookie() : undefined;
   if (token) headers.set("Authorization", `Bearer ${token}`);
