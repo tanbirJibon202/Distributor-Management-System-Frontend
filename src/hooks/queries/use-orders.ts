@@ -110,6 +110,25 @@ export const useInitiatePayment = () =>
     },
   });
 
+/**
+ * Asks the backend to settle a payment that never came back from bKash (the
+ * payer closed the tab, say). Any non-success status makes the backend query
+ * bKash for the real outcome: a completed payment is credited, a cancelled or
+ * expired one is released so a new checkout can start.
+ */
+export const useReconcilePayment = (orderId: string) => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (gatewayPaymentId: string) => paymentApi.callback(gatewayPaymentId, "cancel"),
+    onSuccess: (res) => {
+      toast.success("Checked with bKash", { description: res.message });
+      qc.invalidateQueries({ queryKey: qk.orders.detail(orderId) });
+      qc.invalidateQueries({ queryKey: qk.orders.all });
+      qc.invalidateQueries({ queryKey: qk.retailers.all });
+    },
+  });
+};
+
 export const useRefundPayment = (orderId: string) => {
   const qc = useQueryClient();
   return useMutation({

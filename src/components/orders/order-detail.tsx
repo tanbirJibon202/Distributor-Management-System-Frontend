@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Download, Loader2, Mail, MapPin, Phone, User, Wallet } from "lucide-react";
+import { ArrowLeft, Download, Loader2, Mail, MapPin, Phone, RefreshCw, User, Wallet } from "lucide-react";
 import Link from "next/link";
 import { useSession } from "@/components/auth/session-provider";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -11,7 +11,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { useDownloadInvoice, useEmailInvoice, useInitiatePayment, useOrder } from "@/hooks/queries/use-orders";
+import { useDownloadInvoice, useEmailInvoice, useInitiatePayment, useOrder, useReconcilePayment } from "@/hooks/queries/use-orders";
 import { formatDate, formatDateTime, formatMoney, toNumber } from "@/lib/format";
 import { canChangeStatus, canPay } from "@/lib/orders";
 import { BkashMark } from "@/components/orders/bkash-mark";
@@ -25,6 +25,7 @@ export function OrderDetail({ id }: { id: string }) {
   const pay = useInitiatePayment();
   const download = useDownloadInvoice();
   const email = useEmailInvoice();
+  const reconcile = useReconcilePayment(id);
 
   if (isLoading) return <OrderDetailSkeleton />;
   if (error || !order) return <Card><ErrorState error={error} onRetry={() => refetch()} title="Could not load this order" /></Card>;
@@ -137,6 +138,17 @@ export function OrderDetail({ id }: { id: string }) {
                         {p.refundReason && <p className="mt-0.5 text-xs text-muted-foreground">Refunded: {p.refundReason}</p>}
                       </div>
                       {canChangeStatus(role) && p.status === "PAID" && <RefundDialog payment={p} orderId={order.id} />}
+                      {(p.status === "UNPAID" || p.status === "PARTIALLY_PAID") && p.gatewayPaymentId && (
+                        <Button
+                          variant="outline"
+                          size="xs"
+                          disabled={reconcile.isPending}
+                          onClick={() => reconcile.mutate(p.gatewayPaymentId as string)}
+                          title="Ask bKash whether this checkout was completed, cancelled or expired"
+                        >
+                          <RefreshCw className={reconcile.isPending ? "animate-spin" : ""} /> Check status with bKash
+                        </Button>
+                      )}
                     </li>
                   ))}
                 </ul>
@@ -170,7 +182,7 @@ export function OrderDetail({ id }: { id: string }) {
                   </Button>
                   <p className="text-center text-xs text-muted-foreground">
                     {pendingPayment
-                      ? "A checkout is already open for this order. It settles once bKash confirms."
+                      ? "A checkout is already open for this order. Use “Check status with bKash” under Payments to settle or release it."
                       : "You'll be taken to bKash's secure checkout (sandbox). The server verifies the payment with bKash before crediting it."}
                   </p>
                 </div>
