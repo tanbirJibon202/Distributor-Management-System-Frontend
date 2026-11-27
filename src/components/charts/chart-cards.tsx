@@ -1,8 +1,9 @@
 "use client";
 
-import { BarChart3, Table2 } from "lucide-react";
+import { BarChart3, LineChart, Table2 } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useState } from "react";
+import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
 import { Button } from "@/components/ui/button";
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -38,6 +39,8 @@ export function TrendCard({ data, title, description, isLoading, error, onRetry 
           <ErrorState error={error} onRetry={onRetry} />
         ) : isLoading || !data ? (
           <Skeleton className="h-64 w-full sm:h-72" />
+        ) : rows.length === 0 ? (
+          <EmptyState icon={LineChart} title="No orders in the last 30 days" description="The chart fills in as orders are placed. Older orders are on the Orders page." className="h-64 sm:h-72" />
         ) : asTable ? (
           <div className="max-h-72 overflow-y-auto rounded-lg border">
             <Table>

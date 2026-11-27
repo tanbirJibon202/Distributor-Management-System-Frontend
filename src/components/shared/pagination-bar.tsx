@@ -38,7 +38,7 @@ export function PaginationBar({
       <div className="flex items-center gap-2">
         {onLimitChange && (
           <Select value={String(limit)} onValueChange={(v) => onLimitChange(Number(v))}>
-            <SelectTrigger size="sm" aria-label="Rows per page" className="w-[88px]">
+            <SelectTrigger size="sm" aria-label="Rows per page" className="w-[112px]">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
