@@ -1,6 +1,7 @@
 import "server-only";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import type { Role } from "@/types/api";
 import { ACCESS_COOKIE, ROLE_HOME } from "./constants";
 import { readAccessToken, type SessionPayload } from "./token";
@@ -12,6 +13,9 @@ import { readAccessToken, type SessionPayload } from "./token";
  */
 export async function getSession(): Promise<SessionPayload | null> {
   const jar = await cookies();
+  // Checking expiry reads the clock, which must happen per request rather
+  // than inside a prefetched shell — connection() marks that boundary.
+  await connection();
   // proxy.ts has already refreshed an expired token before this runs, so an
   // expired one here means the refresh failed — treat it as signed out.
   return readAccessToken(jar.get(ACCESS_COOKIE)?.value);
