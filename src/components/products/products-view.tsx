@@ -2,7 +2,7 @@
 
 import { ImageUp, MoreVertical, Package, Pencil, Plus, Trash2 } from "lucide-react";
 import Image from "next/image";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { RoleGate, useRole } from "@/components/auth/session-provider";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -18,7 +18,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useDeleteProduct, useProductCategories, useProducts, useUploadProductImage } from "@/hooks/queries/use-catalog";
-import { useDebounce } from "@/hooks/use-debounce";
+import { useDebouncedInput } from "@/hooks/use-debounced-input";
 import { useUrlState } from "@/hooks/use-url-state";
 import { formatMoney, toNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -162,16 +162,8 @@ export function ProductsView() {
 }
 
 function PriceRange({ min, max, onChange, invalid }: { min?: string; max?: string; onChange: (min: string, max: string) => void; invalid: boolean }) {
-  const [lo, setLo] = useState(min ?? "");
-  const [hi, setHi] = useState(max ?? "");
-  const dLo = useDebounce(lo, 500);
-  const dHi = useDebounce(hi, 500);
-  useEffect(() => setLo(min ?? ""), [min]);
-  useEffect(() => setHi(max ?? ""), [max]);
-  useEffect(() => {
-    if (dLo !== (min ?? "") || dHi !== (max ?? "")) onChange(dLo, dHi);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dLo, dHi]);
+  const [lo, setLo] = useDebouncedInput(min, (v) => onChange(v, max ?? ""), 500);
+  const [hi, setHi] = useDebouncedInput(max, (v) => onChange(min ?? "", v), 500);
   return (
     <fieldset className="flex items-center gap-1.5">
       <legend className="sr-only">Price range in taka</legend>

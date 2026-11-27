@@ -38,25 +38,24 @@ export function ImageUploadDialog({
   const [dragging, setDragging] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => {
-    if (!file) return setPreview(null);
-    const url = URL.createObjectURL(file);
-    setPreview(url);
-    return () => URL.revokeObjectURL(url);
-  }, [file]);
+  // Each object URL is released when it is replaced or the dialog unmounts.
+  useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
 
-  useEffect(() => {
-    if (!open) {
+  const close = (next: boolean) => {
+    if (!next) {
       setFile(null);
+      setPreview(null);
       setProgress(null);
     }
-  }, [open]);
+    onOpenChange(next);
+  };
 
   const pick = (f: File | undefined) => {
     if (!f) return;
     if (!TYPES.includes(f.type)) return toast.error("Only JPEG, PNG and WebP images are accepted");
     if (f.size > MAX_BYTES) return toast.error("Image is too large — the limit is 5 MB");
     setFile(f);
+    setPreview(URL.createObjectURL(f));
   };
 
   const start = async () => {
@@ -64,7 +63,7 @@ export function ImageUploadDialog({
     setProgress(0);
     try {
       await upload(file, setProgress);
-      onOpenChange(false);
+      close(false);
     } catch {
       setProgress(null);
     }
@@ -74,7 +73,7 @@ export function ImageUploadDialog({
   const uploading = progress !== null;
 
   return (
-    <Dialog open={open} onOpenChange={(o) => !uploading && onOpenChange(o)}>
+    <Dialog open={open} onOpenChange={(o) => !uploading && close(o)}>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
@@ -113,7 +112,7 @@ export function ImageUploadDialog({
           </div>
         )}
         <DialogFooter>
-          <Button variant="outline" disabled={uploading} onClick={() => onOpenChange(false)}>Cancel</Button>
+          <Button variant="outline" disabled={uploading} onClick={() => close(false)}>Cancel</Button>
           <Button disabled={!file || uploading} onClick={start}>
             {uploading ? <Loader2 className="animate-spin" /> : <ImageUp />} Upload
           </Button>

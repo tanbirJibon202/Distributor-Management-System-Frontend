@@ -19,12 +19,13 @@ export function useUrlState<K extends string>(keys: readonly K[]) {
   const pathname = usePathname();
   const [isPending, startTransition] = useTransition();
 
+  // Joined so callers can pass an inline array without re-running the memo.
+  const keyList = keys.join(",");
   const values = useMemo(() => {
     const out = {} as Record<K, string | undefined>;
-    for (const key of keys) out[key] = searchParams.get(key) ?? undefined;
+    for (const key of keyList.split(",") as K[]) out[key] = searchParams.get(key) ?? undefined;
     return out;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchParams, keys.join(",")]);
+  }, [searchParams, keyList]);
 
   const set = useCallback(
     (updates: Updates) => {

@@ -63,6 +63,9 @@ export const refreshSession = (): Promise<boolean> => {
 const redirectToLogin = () => {
   if (typeof window === "undefined") return;
   const next = encodeURIComponent(window.location.pathname + window.location.search);
+  // Outside React (this runs inside fetch), so there is no router to use; a
+  // full navigation also drops every cached query from the expired session.
+  // eslint-disable-next-line @next/next/no-location-assign-relative-destination
   window.location.assign(`/login?next=${next}&reason=expired`);
 };
 

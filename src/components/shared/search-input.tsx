@@ -1,9 +1,8 @@
 "use client";
 
 import { Loader2, Search, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/components/ui/input-group";
-import { useDebounce } from "@/hooks/use-debounce";
+import { useDebouncedInput } from "@/hooks/use-debounced-input";
 import { cn } from "@/lib/utils";
 
 /**
@@ -26,25 +25,7 @@ export function SearchInput({
   className?: string;
   label?: string;
 }) {
-  const [text, setText] = useState(value ?? "");
-  const debounced = useDebounce(text, 400);
-  const lastSent = useRef(value ?? "");
-
-  // Follow outside changes (Back button, "clear filters") without echoing them.
-  useEffect(() => {
-    if ((value ?? "") !== lastSent.current) {
-      lastSent.current = value ?? "";
-      setText(value ?? "");
-    }
-  }, [value]);
-
-  useEffect(() => {
-    const trimmed = debounced.trim();
-    if (trimmed !== lastSent.current) {
-      lastSent.current = trimmed;
-      onChange(trimmed);
-    }
-  }, [debounced, onChange]);
+  const [text, setText] = useDebouncedInput(value, onChange);
 
   return (
     <InputGroup className={cn("h-9 w-full sm:w-72", className)}>

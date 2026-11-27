@@ -1,7 +1,7 @@
 "use client";
 
 import { Store, Trash2 } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { useRole } from "@/components/auth/session-provider";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { DataTable, type Column } from "@/components/shared/data-table";
@@ -12,7 +12,7 @@ import { Progress } from "@/components/ui/progress";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useDeleteRetailer, useRetailers } from "@/hooks/queries/use-catalog";
-import { useDebounce } from "@/hooks/use-debounce";
+import { useDebouncedInput } from "@/hooks/use-debounced-input";
 import { useUrlState } from "@/hooks/use-url-state";
 import { formatMoney, toNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -36,13 +36,7 @@ export function RetailersView() {
   const [deleting, setDeleting] = useState<Retailer | null>(null);
   const onSearch = useCallback((v: string) => set({ search: v }), [set]);
 
-  const [route, setRoute] = useState(values.routeArea ?? "");
-  const dRoute = useDebounce(route, 500);
-  useEffect(() => setRoute(values.routeArea ?? ""), [values.routeArea]);
-  useEffect(() => {
-    if (dRoute.trim() !== (values.routeArea ?? "")) set({ routeArea: dRoute.trim() });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dRoute]);
+  const [route, setRoute] = useDebouncedInput(values.routeArea, (v) => set({ routeArea: v }), 500);
 
   const columns: Column<Retailer>[] = [
     {

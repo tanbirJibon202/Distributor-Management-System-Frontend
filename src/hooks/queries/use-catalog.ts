@@ -37,8 +37,9 @@ export const useSaveProduct = () => {
   return useMutation({
     mutationFn: ({ id, input }: { id?: string; input: ProductInput }) => {
       if (!id) return productApi.create(input);
-      const { sku: _sku, ...rest } = input;
-      return productApi.update(id, rest);
+      // The SKU is immutable after creation; the update schema has no field for it.
+      const { name, description, category, unit, price, costPrice } = input;
+      return productApi.update(id, { name, description, category, unit, price, costPrice });
     },
     onSuccess: (product, { id }) => {
       toast.success(id ? `${product.name} updated` : `${product.name} added to the catalogue`);

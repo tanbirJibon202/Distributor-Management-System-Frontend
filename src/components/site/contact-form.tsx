@@ -34,7 +34,9 @@ export function ContactForm({ to }: { to: string }) {
       v.phone ? `Phone: ${v.phone}` : null,
       `Branches: ${v.branches}`,
     ].filter((l) => l !== null).join("\n");
-    window.location.href = `mailto:${to}?subject=${encodeURIComponent(`DMS enquiry — ${v.company}`)}&body=${encodeURIComponent(body)}`;
+    const link = document.createElement("a");
+    link.href = `mailto:${to}?subject=${encodeURIComponent(`DMS enquiry — ${v.company}`)}&body=${encodeURIComponent(body)}`;
+    link.click();
     toast.success("Opening your email app", { description: "Your message is ready to send." });
   };
 
