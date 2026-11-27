@@ -3,7 +3,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import type { QueryValue } from "@/lib/api/client";
+import { markSigningOut, type QueryValue } from "@/lib/api/client";
 import { qk } from "@/lib/api/query-keys";
 import { adminApi, authApi, userApi } from "@/lib/api/services";
 import type { AuthResult, Role } from "@/types/api";
@@ -14,6 +14,7 @@ export const useMe = () => useQuery({ queryKey: qk.me, queryFn: authApi.me, stal
 
 /** Hands tokens from the API to the Next.js server, which stores them as cookies. */
 export async function startSession(result: Pick<AuthResult, "accessToken" | "refreshToken">) {
+  markSigningOut(false);
   const res = await fetch("/api/auth/session", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -30,6 +31,9 @@ export const useLogout = () => {
   return useMutation({
     meta: { silent: true },
     mutationFn: async () => {
+      markSigningOut(true);
+      // Stop every query first so nothing refetches with the revoked token.
+      await qc.cancelQueries();
       // Revoke at the backend first (bumps tokenVersion, killing every copy of
       // the token), then drop the local cookies even if that call failed.
       await authApi.logout().catch(() => undefined);

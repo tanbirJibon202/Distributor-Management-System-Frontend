@@ -50,6 +50,14 @@ export const buildUrl = (path: string, query?: Record<string, QueryValue>) => {
 // minting their own.
 let refreshing: Promise<boolean> | null = null;
 
+// Set while signing out. Logout revokes the token at the backend, so any query
+// still in flight answers 401; that is expected, not an expired session, and
+// must not trigger a refresh or the "session ended" redirect.
+let signingOut = false;
+export const markSigningOut = (value: boolean) => {
+  signingOut = value;
+};
+
 export const refreshSession = (): Promise<boolean> => {
   refreshing ??= fetch("/api/auth/refresh", { method: "POST" })
     .then((res) => res.ok)
@@ -106,7 +114,7 @@ async function send(path: string, options: RequestOptions, isRetry: boolean): Pr
     throw new ApiError(0, "Cannot reach the DMS server. Check your connection and try again.");
   }
 
-  if (res.status === 401 && auth && !isRetry) {
+  if (res.status === 401 && auth && !isRetry && !signingOut) {
     if (await refreshSession()) return send(path, options, true);
     redirectToLogin();
   }
