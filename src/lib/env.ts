@@ -44,3 +44,6 @@ export const DEMO_ACCOUNTS: DemoAccount[] = [
     password: process.env.NEXT_PUBLIC_DEMO_SR_PASSWORD ?? "FieldSr123!",
   },
 ];
+
+/** Where the public contact form addresses enquiries. */
+export const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? DEMO_ACCOUNTS[0].email;
