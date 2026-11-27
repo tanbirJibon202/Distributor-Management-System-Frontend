@@ -79,6 +79,9 @@ export function OrderWizard() {
   };
 
   const onSubmit = (values: OrderWizardValues) => {
+    // Only the review step may place an order (Enter in an earlier step's
+    // input would otherwise submit the form too).
+    if (useOrderDraft.getState().step !== 2) return;
     createOrder.mutate(
       {
         retailerId: values.retailerId,
@@ -204,9 +207,12 @@ export function OrderWizard() {
           </Button>
         </div>
         {step < 2 ? (
-          <Button type="button" onClick={() => go(step + 1)}>Continue <ArrowRight /></Button>
+          // Distinct keys matter: without them React reuses this element for the
+          // submit button below, and the click that advances to the review step
+          // also submits the form — placing the order before it is reviewed.
+          <Button key="continue" type="button" onClick={() => go(step + 1)}>Continue <ArrowRight /></Button>
         ) : (
-          <Button type="submit" disabled={createOrder.isPending || overCredit || credit.isLoading}>
+          <Button key="place-order" type="submit" disabled={createOrder.isPending || overCredit || credit.isLoading}>
             {createOrder.isPending ? <Loader2 className="animate-spin" /> : <Send />} Place order · {formatMoney(payable)}
           </Button>
         )}
